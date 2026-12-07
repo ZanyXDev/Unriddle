@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "lsp": {
+    "clangd": {
+      "command": ["clangd"],
+      "extensions": [".cpp", ".h"]
+    },
+    "qmlls": {
+      "command": ["qmlls"],
+      "extensions": [".qml"]
+    }
+  },
+  "permission": {
+    "lsp": "allow"
+  },
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "qtcreator": {
+        "type": "remote",
+        "url": "http://127.0.0.1:3001/",
+        "oauth": false
+      },
+      "qt-docs": {
+        "type": "remote",
+        "url": "https://qt-docs-mcp.qt.io/mcp"
+      }
+    }
+  },
+}
