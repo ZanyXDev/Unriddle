@@ -162,9 +162,56 @@ QQC2.ApplicationWindow {
         }
       }
     }
-    ProportionalRect {
-      id: alphabetRect
-      Layout.preferredHeight: 148
+
+    // ----- Visual children
+    header: QQC2.ToolBar {
+        id: pageHeader
+        RowLayout {
+            anchors.fill: parent
+            spacing: 2 * DevicePixelRatio
+            QQC2.ToolButton {
+                id: btnChartShow
+                Layout.alignment: Qt.AlignTop | Qt.AlignLeft
+
+                icon.source: "qrc:/res/images/icons/ic_bar_chart.svg"
+
+                onClicked: {
+                    if (isDebugMode) {
+                        console.log("btnChartShow click")
+                    }
+                }
+            }
+
+            // spacer item
+            Item {
+                Layout.fillHeight: true
+            }
+
+            QQC2.Label {
+                id: toolBarPageTitle
+                Layout.fillWidth: true
+
+                text: qsTr("UnRiddle")
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                font {
+                    family: font_families
+                    pointSize: 18
+                }
+            }
+
+            // spacer item
+            Item {
+                Layout.fillHeight: true
+            }
+
+            QQC2.ToolButton {
+                id: btnMoreMenu
+                visible: isMoreMenuNeed
+                icon.source: "qrc:/res/images/icons/ic_bullet.svg"
+                action: optionsMenuAction
+            }
+        }
     }
   }
 
@@ -177,4 +224,91 @@ QQC2.ApplicationWindow {
     appWnd.y = (screenAvailableHeight / 2) - (height / 2)
     appWnd.x = (screenAvailableWidth / 2) - (width / 2)
   }
+        anchors {
+            topMargin: 4 * DevicePixelRatio
+            leftMargin: 4 * DevicePixelRatio
+            rightMargin: 4 * DevicePixelRatio
+            bottomMargin: 4 * DevicePixelRatio
+            fill: parent
+        }
+
+        component ProportionalRect: Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 1
+        }
+        ProportionalRect {
+            id: chipherRect
+            Layout.preferredHeight: 320 * DevicePixelRatio
+            MaterialPane {
+                id: chipherPanel
+                primaryColor: Theme.primary
+                Text {
+                    id: baseText
+                    text: appCore.cipherText
+                    visible: true
+                    onTextChanged: {
+                        if (isDebugMode) {
+                            console.log("baseText changed:" + text)
+                        }
+                    }
+                }
+            }
+        }
+        ProportionalRect {
+            id: alphabetRect
+            Layout.preferredHeight: 148 * DevicePixelRatio
+            MaterialPane {
+                id: alphabetPanel
+                primaryColor: Theme.primary
+                Letter {
+                    id: testLetter
+                    text: qsTr("A")
+                    font {
+                        family: font_families
+                        pointSize: 16
+                    }
+                    onClicked: {
+                        if (isDebugMode) {
+                            console.log("testLetter click")
+                        }
+                    }
+                    onSelectLetter: {
+                        if (isDebugMode) {
+                            console.log("selectLetter:" + letter)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Toast {
+        id: mainToast
+        z: 100
+        bgColor: Theme.primary
+        Material.elevation: 8
+    }
+
+    // ----- Qt provided non-visual children
+    DM.CipherDataModel {
+        id: cipherDataModel
+    }
+
+    QQC2.Action {
+        id: optionsMenuAction
+        //text: qsTr("&Options...")
+        //icon.name: "menu"
+        onTriggered: {
+            //optionsMenu.open()
+            if (isDebugMode)
+                console.log("optionsMenuAction click")
+            Qt.quit()
+        }
+    }
+
+    // ----- Custom non-visual children
+
+    // ----- JavaScript functions
 }
