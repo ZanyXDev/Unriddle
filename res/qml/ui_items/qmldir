@@ -1,1 +1,3 @@
 module ui_items
+KeyItem 1.0 key_item.qml
+VKeyboard 1.0 v_keyboard.qml

@@ -6,5 +6,8 @@
         <file>res/qml/common/mydebugrect.qml</file>
         <file>res/qml/common/qmldir</file>
         <file>res/qml/common/toast.qml</file>
+        <file>res/qml/ui_items/key_item.qml</file>
+        <file>res/qml/ui_items/qmldir</file>
+        <file>res/qml/ui_items/v_keyboard.qml</file>
     </qresource>
 </RCC>

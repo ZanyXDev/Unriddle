@@ -4,6 +4,8 @@ import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15 as QQC2
 
 import common 1.0
+import ui_items 1.0
+
 import io.github.zanyxdev.unriddle.hal 1.0
 
 QQC2.ApplicationWindow {
@@ -46,8 +48,8 @@ QQC2.ApplicationWindow {
   visibility: (isMobile) ? Window.FullScreen : Window.Windowed
   flags: Qt.Dialog
   title: qsTr(" ")
-  Screen.orientationUpdateMask: Qt.PortraitOrientation | Qt.LandscapeOrientation
-                                | Qt.InvertedPortraitOrientation | Qt.InvertedLandscapeOrientation
+  Screen.orientationUpdateMask: Qt.PortraitOrientation | Qt.LandscapeOrientation | Qt.InvertedPortraitOrientation
+                                | Qt.InvertedLandscapeOrientation
 
   // ----- Then attached properties and attached signal handlers.
 
@@ -77,8 +79,7 @@ QQC2.ApplicationWindow {
     } else {
       if (isDebugMode)
         console.log(
-              "onAppInForegroundChanged-> [appInForeground:" + appInForeground
-              + ", appInitialized:" + appInitialized + "]")
+              "onAppInForegroundChanged-> [appInForeground:" + appInForeground + ", appInitialized:" + appInitialized + "]")
     }
   }
 
@@ -155,16 +156,22 @@ QQC2.ApplicationWindow {
       Rectangle {
         id: chipherPanel
 
-        Text {
-          id: baseText
-          text: "baseText"
-          visible: true
+        KeyItem {
+          keyValue: qsTr("A")
+          assigned: true
         }
       }
     }
     ProportionalRect {
       id: alphabetRect
+      // Это панграмма, тут все буквы
+      // Завершён ежегодный съезд эрудированных школьников,
+      // мечтающих глубоко проникнуть в тайны физических
+      // явлений и химических реакций.
       Layout.preferredHeight: 148
+      VKeyboard {
+        anchors.fill: parent
+      }
     }
   }
 
