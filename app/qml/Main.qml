@@ -100,7 +100,9 @@ ApplicationWindow {
             Material.elevation: 4
             Material.containerStyle: Material.Filled
             Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
-
+            CipherModel{
+                id:cipherModel
+            }
             ScrollView {
                 id: cipherScroll
                 anchors.fill: parent
@@ -121,7 +123,7 @@ ApplicationWindow {
                     rowSpacing: 4
 
                     Repeater {
-                        model: 100
+                        model: cipherModel
 
                         CipherBlock {
                             Layout.fillWidth: true
@@ -129,8 +131,9 @@ ApplicationWindow {
 
                             isDark: appWnd.isDark
                             accentColor: appWnd.Material.accent
-                            plainChar: "A"
-                            cipherChar: "Ж"
+                            letterOpen: cipherModel.letterOpen
+                            letterCipher: cipherModel.letterCipher
+                            letterOriginal: cipherModel.orig
                         }
                     }
                 }

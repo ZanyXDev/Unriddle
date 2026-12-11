@@ -6,12 +6,10 @@ import QtQuick.Layouts
 
 AbstractButton {
     id: root
-
-    property string cipherChar: "А"
-    property string plainChar: "Б"
     property bool isSelected: false
     property string letterOpen: ""
     property string letterCipher: ""
+    property string letterOriginal:""
     property bool isVowel: false
     property bool isDark: false
     property color vowelColor: MColors.solarizedBlue
