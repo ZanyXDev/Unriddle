@@ -22,6 +22,7 @@ qt_add_qml_module(${APP_NAME}
     QtQml
     QtQuick
     QtQuick.Controls
+    QML_FILES qml/KeyButton.qml
 )
 
 # Регистрируем ассеты с удобным префиксом

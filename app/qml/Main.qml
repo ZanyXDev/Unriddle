@@ -142,50 +142,14 @@ ApplicationWindow {
 
                 Repeater {
                     model: cardKeyboard.currentKeys.length
+                    KeyButton {
+                        letter: cardKeyboard.currentKeys[index]
+                        isDark: appWnd.isDark
+                        accentColor: appWnd.Material.accent
 
-                    AbstractButton {
-                        id: keyBtn
-                        required property int index
-
-                        readonly property string letter: cardKeyboard.currentKeys[index]
-                        readonly property bool isBlank: letter.trim().length === 0
-
-                        text: letter
-                        enabled: !isBlank
-                        opacity: isBlank ? 0.0 : 1.0
-
-                        padding: 0
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 1
-                        Layout.preferredHeight: 1
-
-                        font {
-                            family: MFonts.nokiaKokiaFont.name
-                            pixelSize: 14
-                        }
-
-                        background: Rectangle {
-                            radius: 6
-                            color: keyBtn.pressed
-                                   ? appWnd.Material.accent
-                                   : (appWnd.isDark ? MColors.solarizedBase03 : MColors.solarizedBase3)
-                            border.color: appWnd.isDark ? MColors.solarizedBase01 : MColors.solarizedBase1
-                            border.width: 1
-                        }
-
-                        contentItem: Text {
-                            id: btnLabel
-                            text: keyBtn.text
-                            font: keyBtn.font
-                            color: keyBtn.pressed ? MColors.solarizedBase3 : keyBtn.Material.foreground
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        onClicked: {
-                            console.log("Нажата буква:", letter)
-                        }
+                        onKeyClicked: (pressedLetter) => {
+                                          console.log("Нажата буква:", pressedLetter)
+                                      }
                     }
                 }
             }
