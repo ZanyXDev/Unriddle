@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import QtQml
 
 import io.github.zanyxdev.unriddle.core
-
+import io.github.zanyxdev.unriddle.androidutils
 ApplicationWindow {
     id: appWnd
 
@@ -21,20 +21,30 @@ ApplicationWindow {
     // Свойство для версии приложения
     property string appVersion
     property string buildQtVersion
+    property bool isMobile: false
+
     // Свойство-флаг для режима отладки
     property bool isDebugMode
+    // Флаг для предотвращения повторного запуска анимации при возврате в приложение
+    property bool isSplashRemoved: false
+    property string sourceTitle:qsTr("UnRiddle")
 
+    // -------------------- Глобальные стиль --------------------------------
     // Автоматическое динамическое определение темы в Qt 6.11+
     property bool isDark: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
-    property string sourceTitle:qsTr("RunCat")
+
     // 🔹 Базовая тема Material (влияет на ripple, скругления, тени, default-цвета)
     Material.theme: isDark ? Material.Dark : Material.Light
 
     // 🔹 Solarized цвета через Material attached properties
-    Material.background: isDark ? MColors.solarizedBase03 : MColors.solarizedBase3
+    Material.background: isDark ? MColors.solarizedBase03 : MColors.solarizedBase2
     Material.foreground: isDark ? MColors.solarizedBase0 : MColors.solarizedBase00
     Material.primary:    isDark ? MColors.solarizedCyan : MColors.solarizedBlue
-    Material.accent:     isDark ? MColors.solarizedOrange : MColors.solarizedRed
+    Material.accent:     isDark ? MColors.solarizedBlue : MColors.solarizedCyan
+
+    property color cardBackgroundColor: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase3
+    property color activeColor: appWnd.isDark ? MColors.solarizedCyan : MColors.solarizedBlue
+    property color inactiveColor: appWnd.isDark ? MColors.solarizedBase03 : MColors.solarizedBase2
 
     property real  baseSpacing: 8
     property real  padding: 16
@@ -43,41 +53,150 @@ ApplicationWindow {
 
     // ----- Signal declarations
 
+
     // ----- Size information
-    width: 320
-    height: 240
+    /**
+    * @brief
+    * При работе с Android системами обычно выбирается базовый фрейм 360×640,
+    * для адаптации под удлиненные экраны 18:9 можно использовать размер фрейма 360×720.
+    * Размер фрейма для приложения на системе IOS чаще всего используется 375×812.
+    */
+    width: 360
+    height: 720
     // ----- Then comes the other properties. There's no predefined order to these.
-    visible: false
-    flags: Qt.Window  | Qt.FramelessWindowHint
+    visible: true // Окно открыто сразу, так как его закрывает оверлей
+    visibility: (isMobile) ? Window.FullScreen : Window.Windowed
+    flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
 
-    color: "transparent"
-    Rectangle{
-          anchors.fill: parent
-
-        border.color:appWnd.Material.frameColor
-        border.width: 2
-        color:appWnd.Material.background
-        Pane{
-            anchors.fill: parent
-            // Чтобы левая/правая тень не обрезалась краями окна
-            anchors.leftMargin: 0
-            anchors.rightMargin: 0
-
-            // Явный фон обязателен для корректной отрисовки тени
-            Material.background: appWnd.Material.background
-            opacity: 0.7
-      }
-    }
+    // Синхронизируем фон окна с Material.background
+    color: Material.background
 
     onIsDarkChanged:{
         console.log(`Theme isDark: ${appWnd.isDark}`)
     }
 
     Component.onCompleted: {
-      
+
         //CpuInfo.start(500)
 
         console.log(`Theme isDark: ${appWnd.isDark}`)
     }
-    // ----- Qt provided visual children    
+
+    // ----- Qt provided visual children
+    footer: ToolBar{
+        id:footerToolBar
+        // 0..6 (рекомендуется 2..4 для футеров)
+        Material.elevation: 3
+
+        // Явный фон обязателен для корректной отрисовки тени
+        Material.background: appWnd.Material.background
+
+        // Чтобы левая/правая тень не обрезалась краями окна
+        anchors.leftMargin: 0
+        anchors.rightMargin: 0
+        opacity: 0.7
+        RowLayout {
+            spacing: 2
+            anchors{
+                fill: parent
+            }
+            Item{
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
+            Label {
+                id:appVerText
+                z: 1
+                Layout.alignment: Qt.AlignRight
+                Layout.rightMargin: appWnd.padding
+
+                opacity:0
+
+                text: qsTr("v.")+ appWnd.appVersion + " "
+                font{
+                    family: MFonts.digitalFont.name
+                    pixelSize: 12
+                }
+                verticalAlignment: Text.AlignVCenter | Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+            }
+        }
+    }
+
+    // Дублирующая заставка для реализации плавного Fade-эффекта
+    // Заставка лежит ВНЕ MainLayout, но ниже по коду (значит, она выше по Z-слою)
+    Rectangle {
+        id: qmlSplashOverlay
+        anchors.fill: parent
+        // Оптимизация: меняем резкий цвет на нативный цвет темы, чтобы сгладить визуальный переход
+        color: appWnd.isDark ? MColors.solarizedBase03 : MColors.solarizedBase3
+        z: 99999 // Гарантированно поверх всего UI, включая шрифты и картинки
+
+        // Защита от случайных кликов пользователя сквозь заставку во время анимации
+        MouseArea { anchors.fill: parent }
+    }
+    //--------------------- non Visual items -------------------------------------
+    // Единая декларативная цепочка стартовой анимации приложения
+    SequentialAnimation {
+        id: startSequenceAnimation
+
+        // Шаг 1: Небольшая пауза для стабилизации графического конвейера после инициализации
+        PauseAnimation { duration: 250 }
+
+        // Шаг 2: Сначала скрываем нативный сплэш Android. К этому моменту QML-оверлей (qmlSplashOverlay)
+        // уже гарантированно отрисован поверх и имеет тот же цвет фона, поэтому пользователь не заметит стыка.
+        ScriptAction {
+            script: AndroidUtils.hideSplashScreen();
+        }
+
+        // Небольшой зазор в 50мс, чтобы нативная Activity успела передать фокус отрисовки Qt-слою без фризов
+        PauseAnimation { duration: 50 }
+
+        // Шаг 3: Плавно растворяем QML-оверлей, открывая готовый интерфейс главной страницы
+        ScriptAction {
+            script: splashFadeAnimator.start();
+        }
+
+        // Шаг 4: Как только оверлей начал таять, параллельно красиво проявляем элементы индикации
+        NumberAnimation {
+            targets: [appVerText]
+            property: "opacity"
+            from: 0.0
+            to: 0.8
+            duration: 1000
+            easing.type: Easing.OutCubic // Сменили OutBounce на более строгий OutCubic для аккуратного UI
+        }
+    }
+
+    // Использование аппаратного OpacityAnimator для рендеринга в Render Thread
+    OpacityAnimator {
+        id: splashFadeAnimator
+        target: qmlSplashOverlay
+        from: 1.0
+        to: 0.0
+        duration: 800 // Увеличено время затухания для более мягкого кинематографичного перехода
+        easing.type: Easing.InOutQuad // Плавное начало и плавное завершение без рывков
+
+        // Когда Лоджик-эффект Fade ПОЛНОСТЬЮ завершился:
+        onFinished: {
+            console.log("OpacityAnimator finished. Removing splash screen overlay.")
+            qmlSplashOverlay.visible = false; // Полностью отключаем заставку, убирая её из дерева отрисовки
+
+        }
+    }
+
+    // Ловим момент, когда графический контекст GPU Adreno на 100% готов к выводу пикселей
+    Connections {
+        target: appWnd
+
+        function onSceneGraphInitialized() {
+            if (!appWnd.isSplashRemoved) {
+                appWnd.isSplashRemoved = true;
+
+                // Запускаем стартовый таймлайн.
+                startSequenceAnimation.start();
+            }
+        }
+    }
+
 }

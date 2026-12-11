@@ -13,21 +13,27 @@ set_source_files_properties(qml/MColors.qml
 set_source_files_properties(qml/MFonts.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-# Перечисляем ассеты проекта (картинки и шрифты) для включения в модуль
-set(APP_RESOURCES
-    "../assets/fonts/Buira/Buira.otf"
-    #"../assets/images/app_icon.png"
-)
 
 qt_add_qml_module(${APP_NAME}
     URI ${APP_PACKAGE_NAME}
     VERSION 1.0
-    RESOURCES ${APP_RESOURCES}
     QML_FILES ${QML_FILES}
     DEPENDENCIES
     QtQml
     QtQuick
     QtQuick.Controls
+)
+
+# Регистрируем ассеты с удобным префиксом
+qt_add_resources(${APP_NAME} "app_assets"
+    PREFIX "/assets"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/../assets"
+    FILES
+        ../assets/fonts/Buira/Buira.otf
+        ../assets/fonts/681-font.otf
+        ../assets/fonts/NokiaKokia.ttf
+        ../assets/fonts/nokia-sans-condensed-regular.ttf
+        # ../assets/images/app_icon.png
 )
 
 qt_add_translations(${APP_NAME}
@@ -54,7 +60,11 @@ target_link_libraries(${APP_NAME}
     Qt6::Quick          # Необходим для визуального UI <-- обязательно, если есть #include <QQuickWindow>
     Qt6::QuickControls2 # Необходим для работы Popup и Button
     # Подключаем ваши внутренние модули, чтобы IDE видела весь проект в едином контексте:
-    CoreModuleplugin
+    # в target_link_libraries укажите CoreModule (а не CoreModuleplugin).
+    # Тогда QML-движок сам подгрузит плагин libCoreModuleplugin.so в рантайме
+    # через QML_IMPORT_PATH (${QT_QML_OUTPUT_DIRECTORY}), а не через системный загрузчик ld.so.
+    CoreModule
+    AndroidUtilsModule
 )
 
 install(TARGETS ${APP_NAME}
