@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
     initialProperties["buildQtVersion"] = QVariant::fromValue(buildQtVersion);
 
     engine.setInitialProperties(initialProperties);
-    engine.loadFromModule("io.github.zanyxdev.memopvp", "Main");
+    engine.loadFromModule("io.github.zanyxdev.unriddle", "Main");
 
     return QCoreApplication::exec();
 }

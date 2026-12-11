@@ -66,8 +66,7 @@ ApplicationWindow {
             // Явный фон обязателен для корректной отрисовки тени
             Material.background: appWnd.Material.background
             opacity: 0.7
-
-            
+      }
     }
 
     onIsDarkChanged:{
@@ -80,7 +79,5 @@ ApplicationWindow {
 
         console.log(`Theme isDark: ${appWnd.isDark}`)
     }
-    // ----- Qt provided visual children
-    
-    
+    // ----- Qt provided visual children    
 }

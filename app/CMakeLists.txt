@@ -16,7 +16,7 @@ set_source_files_properties(qml/MFonts.qml
 # Перечисляем ассеты проекта (картинки и шрифты) для включения в модуль
 set(APP_RESOURCES
     "../assets/fonts/Buira/Buira.otf"
-    "../assets/images/app_icon.png"
+    #"../assets/images/app_icon.png"
 )
 
 qt_add_qml_module(${APP_NAME}
@@ -29,8 +29,6 @@ qt_add_qml_module(${APP_NAME}
     QtQuick
     QtQuick.Controls
 )
-
-qt_standard_project_setup(I18N_SOURCE_LANGUAGE "en" I18N_TRANSLATED_LANGUAGES ru en)
 
 qt_add_translations(${APP_NAME}
     RESOURCE_PREFIX "/i18n"  # Важно: это создаст виртуальный путь ":/i18n/"
@@ -56,10 +54,8 @@ target_link_libraries(${APP_NAME}
     Qt6::Quick          # Необходим для визуального UI <-- обязательно, если есть #include <QQuickWindow>
     Qt6::QuickControls2 # Необходим для работы Popup и Button
     # Подключаем ваши внутренние модули, чтобы IDE видела весь проект в едином контексте:
-    CorePluginModule
+    CoreModuleplugin
 )
-
-qt_finalize_target(${APP_NAME})
 
 install(TARGETS ${APP_NAME}
     BUNDLE DESTINATION .

@@ -54,4 +54,9 @@ compile_commands.json
 #Doxygen Doc
 *doc
 
+#depliy dir
+*deploy
+
 *build
+*.qmlls.ini
+

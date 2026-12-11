@@ -1,8 +1,27 @@
 cmake_minimum_required(VERSION 3.20)
 
+
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(QT_QML_GENERATE_QMLLS_INI ON)
+set(CMAKE_VERBOSE_MAKEFILE ON)
+
 set (APP_NAME "UnRiddle")
 set (APP_NAME_ANDROID "UnRiddle")
 set (APP_PACKAGE_NAME "io.github.zanyxdev.unriddle")
+
+# --------- Чтобы qmllint и QtCreator находили модуль при разработке ---------
+# https://forum.qt.io/topic/146086/usage-of-import_path-in-qt_add_qml_module/4
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qt/qml")
+set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING "Import paths for Qt Creator's code model" FORCE)
+
+# ------------------------- tune speed build ----------------------------------
+# Включить Unity Build (объединяет .cpp файлы → меньше компиляций)
+# ----------------------------------------------------------------------------
+set(CMAKE_UNITY_BUILD OFF)
+set(CMAKE_UNITY_BUILD_BATCH_SIZE 4)  # баланс между скоростью и инкрементальностью
+# ----------------------------------------------------------------------------
+
 
 # --- 1. Получаем версию из Git тега ---
 execute_process(
@@ -53,28 +72,6 @@ endif()
 
 message(STATUS "✓ App version code: ${APP_VERSION_CODE}")
 
-project(${APP_NAME} VERSION ${APP_VERSION} LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_STANDARD 17)
-set(QT_QML_GENERATE_QMLLS_INI ON)
-set(CMAKE_VERBOSE_MAKEFILE ON)
-
-# --------- Чтобы qmllint и QtCreator находили модуль при разработке ---------
-#
-# https://forum.qt.io/topic/146086/usage-of-import_path-in-qt_add_qml_module/4
-set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qt/qml")
-set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING "Import paths for Qt Creator's code model" FORCE)
-# ----------------------------------------------------------------------------
-
-# ------------------------- tune speed build ----------------------------------
-# 1. Включить Unity Build (объединяет .cpp файлы → меньше компиляций)
-# ----------------------------------------------------------------------------
-set(CMAKE_UNITY_BUILD OFF)
-set(CMAKE_UNITY_BUILD_BATCH_SIZE 4)  # баланс между скоростью и инкрементальностью
-
-# ----------------------------------------------------------------------------
-
 # Compile definitions (аналог DEFINES в .pro)
 add_compile_definitions(
     VERSION_STR="${APP_VERSION}"
@@ -85,13 +82,24 @@ add_compile_definitions(
     # QT_NO_CAST_TO_ASCII
 )
 # ----------------------------------------------------------------------------
+project(${APP_NAME} VERSION ${APP_VERSION} LANGUAGES CXX)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 ShaderTools LinguistTools)
+
+qt_standard_project_setup(
+    REQUIRES 6.10
+    I18N_SOURCE_LANGUAGE "en"
+    I18N_TRANSLATED_LANGUAGES ru en
+)
+
+add_subdirectory(app)
+add_subdirectory(plugins)
 
 # -------------------------- Debug options -----------------------------------
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     # Отключить избыточную генерацию QML cache в Debug
     set(QT_QMLCACHE_GENERATOR_AOT_COMPILER_ENABLED OFF)
 endif()
-# ----------------------------------------------------------------------------
 
 # ----------------------------------------------------------------------------
 # CCache интеграция (если установлен)
@@ -118,12 +126,6 @@ if(CCACHE_PROGRAM)
 endif()
 
 # ----------------------------------------------------------------------------
-
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick ShaderTools)
-qt_standard_project_setup(REQUIRES 6.10)
-
-add_subdirectory(app)
-add_subdirectory(plugins)
 
 # ----------------------------------------------------------------------------
 # QTest интеграция
