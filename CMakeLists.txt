@@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 set(QT_QML_GENERATE_QMLLS_INI ON)
+# clangd: compile_commands.json нужен в каждом каталоге сборки (Debug/Release)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
 set (APP_NAME "UnRiddle")
@@ -83,6 +85,19 @@ add_compile_definitions(
 )
 # ----------------------------------------------------------------------------
 project(${APP_NAME} VERSION ${APP_VERSION} LANGUAGES CXX)
+
+# clangd читает только одну БД, поэтому build/compile_commands.json — симлинк на
+# compile_commands.json той конфигурации (Debug/Release), которую конфигурировали
+# последней. Имя каталога сборки при этом не важно (см. .clangd).
+set(CLANGD_COMPILE_DB "${CMAKE_SOURCE_DIR}/build/compile_commands.json")
+if(NOT "${CMAKE_BINARY_DIR}/compile_commands.json" STREQUAL "${CLANGD_COMPILE_DB}")
+    file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/build")
+    file(REMOVE "${CLANGD_COMPILE_DB}")
+    file(CREATE_LINK
+        "${CMAKE_BINARY_DIR}/compile_commands.json"
+        "${CLANGD_COMPILE_DB}"
+        SYMBOLIC COPY_ON_ERROR)
+endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 ShaderTools LinguistTools)
 

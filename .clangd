@@ -1,11 +1,18 @@
+# clangd configuration
+#
+# compile_commands.json генерируется CMake (CMAKE_EXPORT_COMPILE_COMMANDS ON).
+# build/compile_commands.json — симлинк на БД той конфигурации (Debug/Release),
+# которая конфигурировалась последней; его пересоздаёт корневой CMakeLists.txt.
+# Поэтому имя каталога сборки (Desktop_Debug, Desktop_Release, ...) не важно.
 CompileFlags:
+  CompilationDatabase: build
   Add:
     - "-std=c++17"
-    - "-DQT_QML_DEBUG"
+    # -DQT_QML_DEBUG не добавляем вручную: Qt сам определяет его в Debug-сборке,
+    # в Release он не нужен и включал бы отладочные ветки заголовков Qt.
   Remove:
     - "-W*"
     - "-f*"
-  CompilationDatabase: build/Desktop-Debug
 
 Diagnostics:
   Suppress:
