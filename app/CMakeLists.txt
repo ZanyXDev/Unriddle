@@ -23,6 +23,7 @@ qt_add_qml_module(${APP_NAME}
     QtQuick
     QtQuick.Controls
     QML_FILES qml/KeyButton.qml
+    QML_FILES qml/CipherBlock.qml
 )
 
 # Регистрируем ассеты с удобным префиксом

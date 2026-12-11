@@ -1,4 +1,4 @@
-#pragma ComponentBehavior: Bound
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -95,15 +95,45 @@ ApplicationWindow {
             id: cardChipher
             Layout.fillWidth: true
             Layout.fillHeight: true
-            padding: 4 // Уменьшаем стандартный padding (12 -> 4)
-            // Задаем эффект тени (Z-ось в Material Design)
+            padding: 4
+
             Material.elevation: 4
-            // Делает карточку контрастной относительно фона в стиле Material 3
             Material.containerStyle: Material.Filled
-            // Контрастный цвет поверхности относительно фона окна:
             Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
-            Component.onCompleted: {
-                console.log(`cardChipher size: ${cardChipher.width},${cardChipher.height}`)
+
+            ScrollView {
+                id: cipherScroll
+                anchors.fill: parent
+                clip: true
+
+                // Отключаем горизонтальный скролл, оставляем только вертикальный
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+                // Устанавливаем ширину контента равной доступной ширине ScrollView
+                contentWidth: availableWidth
+
+                GridLayout {
+                    id: cipherGrid
+                    width: cipherScroll.availableWidth
+                    columns: 10
+                    columnSpacing: 2
+                    rowSpacing: 4
+
+                    Repeater {
+                        model: 100
+
+                        CipherBlock {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+
+                            isDark: appWnd.isDark
+                            accentColor: appWnd.Material.accent
+                            plainChar: "A"
+                            cipherChar: "Ж"
+                        }
+                    }
+                }
             }
         }
         Pane {
