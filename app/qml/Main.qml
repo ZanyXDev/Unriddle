@@ -33,6 +33,7 @@ ApplicationWindow {
     // Автоматическое динамическое определение темы в Qt 6.11+
     property bool isDark: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
 
+    property bool isRusMode: true
     // 🔹 Базовая тема Material (влияет на ripple, скругления, тени, default-цвета)
     Material.theme: isDark ? Material.Dark : Material.Light
 
@@ -85,17 +86,116 @@ ApplicationWindow {
 
     // ----- Qt provided visual children
 
-    Pane {
-        id: card
-        anchors.margins: 8 // 8 сверху + 8 снизу = 16
+    ColumnLayout{
+        id: mainLayout
+        spacing: 8
         anchors.fill: parent
-        // Задаем эффект тени (Z-ось в Material Design)
-        Material.elevation: 4
-        // Делает карточку контрастной относительно фона в стиле Material 3
-        Material.containerStyle: Material.Filled
-        // Контрастный цвет поверхности относительно фона окна:
-        Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
+        anchors.margins: 8
+        Pane {
+            id: cardChipher
+            Layout.fillWidth: true
+            Layout.preferredHeight: 530
+            padding: 4 // Уменьшаем стандартный padding (12 -> 4)
+            // Задаем эффект тени (Z-ось в Material Design)
+            Material.elevation: 4
+            // Делает карточку контрастной относительно фона в стиле Material 3
+            Material.containerStyle: Material.Filled
+            // Контрастный цвет поверхности относительно фона окна:
+            Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
+            Component.onCompleted: {
+                console.log(`cardChipher size: ${cardChipher.width},${cardChipher.height}`)
+            }
+        }
+        Pane {
+            id: cardKeyboard
+            Layout.fillWidth: true
+            Layout.preferredHeight: 120
+            padding: 4 // Уменьшаем стандартный padding (12 -> 4), чтобы влезли 11 кнопок
 
+            // Задаем эффект тени (Z-ось в Material Design)
+            Material.elevation: 4
+            // Делает карточку контрастной относительно фона в стиле Material 3
+            Material.containerStyle: Material.Filled
+            // Контрастный цвет поверхности относительно фона окна:
+            Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
+
+            // 3 ряда по 11 букв (33 буквы русского алфавита)
+            readonly property var keysRus: [
+                "Й", "Ц", "У", "К", "Е", "Н", "Г", "Ш", "Щ", "З", "Х",
+                "Ф", "Ы", "В", "А", "П", "Р", "О", "Л", "Д", "Ж", "Э",
+                "Я", "Ч", "С", "М", "И", "Т", "Ь", "Б", "Ю", "Ё", "Ъ"
+            ]
+            // 3 ряда по 11 элементов (33 элемента с пустыми ячейками по краям для центровки QWERTY)
+            readonly property var keysEng: [
+                "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", " ",
+                " ", "A", "S", "D", "F", "G", "H", "J", "K", "L", " ",
+                " ", " ", "Z", "X", "C", "V", "B", "N", "M", " ", " "
+            ]
+            readonly property var currentKeys: appWnd.isRusMode ? keysRus : keysEng
+
+            GridLayout {
+                anchors.fill: parent
+                columns: 11
+                rows: 3
+                columnSpacing: 2
+                rowSpacing: 2
+
+                Repeater {
+                    model: cardKeyboard.currentKeys.length
+
+                    Button {
+                        id: keyBtn
+                        required property int index
+
+                        readonly property string letter: cardKeyboard.currentKeys[index]
+                        readonly property bool isBlank: letter.trim().length === 0
+
+                        text: letter
+                        // Оставляем место в сетке (visible: true), но отключаем клик и делаем прозрачной пустую ячейку
+                        enabled: !isBlank
+                        opacity: isBlank ? 0.0 : 1.0
+
+                        padding: 0
+                        topInset: 0
+                        bottomInset: 0
+                        leftInset: 0
+                        rightInset: 0
+
+                        implicitWidth: 0
+                        implicitHeight: 0
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        font {
+                            family: MFonts.nokiaKokiaFont.name
+                            pixelSize: 13
+                            bold: true
+                        }
+
+                        // Явный Text вместо встроенного IconLabel, чтобы символ не обрезался на узкой кнопке
+                        contentItem: Text {
+                            text: keyBtn.text
+                            font: keyBtn.font
+                            color: keyBtn.Material.foreground
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        onClicked: {
+                            console.log("Нажата буква:", letter)
+                        }
+                    }
+                }
+            }
+
+            Component.onCompleted: {
+                console.log(`cardKeyboard size: ${cardKeyboard.width},${cardKeyboard.height}`)
+            }
+        }
+        Component.onCompleted: {
+            console.log(`mainLayout size: ${mainLayout.width},${mainLayout.height}`)
+        }
     }
 
     footer: ToolBar{
@@ -118,6 +218,13 @@ ApplicationWindow {
             Item{
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+            }
+            ToolButton{
+                id:languageSwitch
+                icon.source: (appWnd.isRusMode) ?  "qrc:/assets/images/ru-language.png" :"qrc:/assets/images/en-language.png"
+                onClicked: {
+                    appWnd.isRusMode = !appWnd.isRusMode
+                }
             }
             ToolButton{
                 id:themeSwitch

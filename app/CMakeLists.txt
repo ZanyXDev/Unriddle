@@ -41,6 +41,8 @@ qt_add_resources(${APP_NAME} "app_assets"
         ../assets/images/sun@2x.png
         ../assets/images/sun@3x.png
         ../assets/images/sun@4x.png
+        ../assets/images/ru-language.png
+        ../assets/images/en-language.png
         # ../assets/images/app_icon.png
 )
 
