@@ -4,8 +4,13 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="29"/>
-        <source>RunCat</source>
+        <location filename="../qml/Main.qml" line="30"/>
+        <source>UnRiddle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="242"/>
+        <source>v.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
