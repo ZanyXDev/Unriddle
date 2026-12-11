@@ -33,6 +33,14 @@ qt_add_resources(${APP_NAME} "app_assets"
         ../assets/fonts/681-font.otf
         ../assets/fonts/NokiaKokia.ttf
         ../assets/fonts/nokia-sans-condensed-regular.ttf
+        ../assets/images/moon.png
+        ../assets/images/moon@2x.png
+        ../assets/images/moon@3x.png
+        ../assets/images/moon@4x.png
+        ../assets/images/sun.png
+        ../assets/images/sun@2x.png
+        ../assets/images/sun@3x.png
+        ../assets/images/sun@4x.png
         # ../assets/images/app_icon.png
 )
 

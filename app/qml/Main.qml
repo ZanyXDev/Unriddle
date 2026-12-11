@@ -37,7 +37,7 @@ ApplicationWindow {
     Material.theme: isDark ? Material.Dark : Material.Light
 
     // 🔹 Solarized цвета через Material attached properties
-    Material.background: isDark ? MColors.solarizedBase03 : MColors.solarizedBase2
+    Material.background: isDark ? MColors.solarizedBase03 : MColors.solarizedBase3
     Material.foreground: isDark ? MColors.solarizedBase0 : MColors.solarizedBase00
     Material.primary:    isDark ? MColors.solarizedCyan : MColors.solarizedBlue
     Material.accent:     isDark ? MColors.solarizedBlue : MColors.solarizedCyan
@@ -69,7 +69,8 @@ ApplicationWindow {
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
 
     // Синхронизируем фон окна с Material.background
-    color: Material.background
+    //color: Material.background
+
 
     onIsDarkChanged:{
         console.log(`Theme isDark: ${appWnd.isDark}`)
@@ -83,6 +84,20 @@ ApplicationWindow {
     }
 
     // ----- Qt provided visual children
+
+    Pane {
+        id: card
+        anchors.margins: 8 // 8 сверху + 8 снизу = 16
+        anchors.fill: parent
+        // Задаем эффект тени (Z-ось в Material Design)
+        Material.elevation: 4
+        // Делает карточку контрастной относительно фона в стиле Material 3
+        Material.containerStyle: Material.Filled
+        // Контрастный цвет поверхности относительно фона окна:
+        Material.background: appWnd.isDark ? MColors.solarizedBase02 : MColors.solarizedBase2
+
+    }
+
     footer: ToolBar{
         id:footerToolBar
         // 0..6 (рекомендуется 2..4 для футеров)
@@ -103,6 +118,13 @@ ApplicationWindow {
             Item{
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+            }
+            ToolButton{
+                id:themeSwitch
+                icon.source: (appWnd.isDark) ?  "qrc:/assets/images/sun.png" :"qrc:/assets/images/moon.png"
+                onClicked: {
+                    appWnd.isDark = !appWnd.isDark
+                }
             }
             Label {
                 id:appVerText
