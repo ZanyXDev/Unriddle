@@ -94,7 +94,7 @@ ApplicationWindow {
         Pane {
             id: cardChipher
             Layout.fillWidth: true
-            Layout.preferredHeight: 530
+            Layout.fillHeight: true
             padding: 4 // Уменьшаем стандартный padding (12 -> 4)
             // Задаем эффект тени (Z-ось в Material Design)
             Material.elevation: 4
@@ -137,13 +137,13 @@ ApplicationWindow {
                 anchors.fill: parent
                 columns: 11
                 rows: 3
-                columnSpacing: 2
-                rowSpacing: 2
+                columnSpacing: 4
+                rowSpacing: 5
 
                 Repeater {
                     model: cardKeyboard.currentKeys.length
 
-                    Button {
+                    AbstractButton {
                         id: keyBtn
                         required property int index
 
@@ -151,33 +151,34 @@ ApplicationWindow {
                         readonly property bool isBlank: letter.trim().length === 0
 
                         text: letter
-                        // Оставляем место в сетке (visible: true), но отключаем клик и делаем прозрачной пустую ячейку
                         enabled: !isBlank
                         opacity: isBlank ? 0.0 : 1.0
 
                         padding: 0
-                        topInset: 0
-                        bottomInset: 0
-                        leftInset: 0
-                        rightInset: 0
-
-                        implicitWidth: 0
-                        implicitHeight: 0
-
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: 1
 
                         font {
                             family: MFonts.nokiaKokiaFont.name
-                            pixelSize: 13
-                            bold: true
+                            pixelSize: 14
                         }
 
-                        // Явный Text вместо встроенного IconLabel, чтобы символ не обрезался на узкой кнопке
+                        background: Rectangle {
+                            radius: 6
+                            color: keyBtn.pressed
+                                   ? appWnd.Material.accent
+                                   : (appWnd.isDark ? MColors.solarizedBase03 : MColors.solarizedBase3)
+                            border.color: appWnd.isDark ? MColors.solarizedBase01 : MColors.solarizedBase1
+                            border.width: 1
+                        }
+
                         contentItem: Text {
+                            id: btnLabel
                             text: keyBtn.text
                             font: keyBtn.font
-                            color: keyBtn.Material.foreground
+                            color: keyBtn.pressed ? MColors.solarizedBase3 : keyBtn.Material.foreground
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
