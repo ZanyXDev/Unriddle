@@ -18,5 +18,9 @@ QtObject {
         id: nokiaSansFont
         source: "qrc:/assets/fonts/nokia-sans-condensed-regular.ttf"
     }
+    property FontLoader droidFont: FontLoader {
+        id: droidFont
+        source: "qrc:/assets/fonts/droidsansmono.ttf"
+    }
 
 }
